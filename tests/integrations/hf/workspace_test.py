@@ -113,6 +113,22 @@ class TestStepExecution:
         assert AddStep(a=2, b=3) in fresh.step_cache
         assert fresh.step_cache[AddStep(a=2, b=3)] == 5
 
+    def test_the_environment_is_where_the_step_ran(self, workspace, other_machine):
+        """
+        The client that registers a run writes each step's info first; an executor may run
+        the step elsewhere. The info must describe the machine that ran it.
+        """
+        import platform
+
+        step = AddStep(a=4, b=5)
+        info = workspace.step_info(step)
+        info.environment.python = "0.0.0"
+        workspace._update_step_info(info)
+
+        step.ensure_result(other_machine())
+
+        assert workspace.step_info(step).environment.python == platform.python_version()
+
     def test_the_lock_is_released_after_a_step_finishes(self, workspace, s3):
         step = AddStep(a=1, b=1)
         step.ensure_result(workspace)

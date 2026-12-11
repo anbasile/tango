@@ -34,6 +34,21 @@ class TestLocalWorkspace(TangoTestCase):
         step_info = workspace.step_info(step)
         assert step_info.state == StepState.COMPLETED
 
+    def test_the_environment_is_where_the_step_ran(self):
+        import platform
+
+        workspace = LocalWorkspace(self.TEST_DIR)
+        step = AdditionStep(a=1, b=2)
+        info = workspace.step_info(step)
+        info.environment.python = "0.0.0"
+        with SqliteDict(workspace.step_info_file) as d:
+            d[step.unique_id] = info
+            d.commit()
+
+        step.result(workspace)
+
+        assert workspace.step_info(step).environment.python == platform.python_version()
+
     def test_local_workspace_two_steps(self):
         workspace = LocalWorkspace(self.TEST_DIR)
         step1 = AdditionStep(a=1, b=2)

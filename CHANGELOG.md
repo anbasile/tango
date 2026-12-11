@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- **A step's info now describes the machine that ran it.** Its environment and platform metadata
+  (Python, installed packages, host) were filled in when the info was first written, usually by
+  the client registering the run, and refreshed only when a failed step was retried. With an
+  executor that runs steps elsewhere, such as the `hf` executor, every step reported the
+  client's environment. The workspace now refreshes them when the step starts.
+
 ## [v2.2.0](https://github.com/anbasile/tango/releases/tag/v2.2.0) - 2026-10-11
 
 Everything here comes from running about 25,000 training runs through the `hf` integration on

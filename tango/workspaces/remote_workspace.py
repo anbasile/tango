@@ -117,9 +117,10 @@ class RemoteWorkspace(Workspace):
                 f"datasets at {self._step_location(step)}",
             )
 
-        if step_info.state == StepState.FAILED:
-            # Refresh the environment metadata since it might be out-of-date now.
-            step_info.refresh()
+        # Record the environment the step runs in. The step info may have been created
+        # elsewhere: by the client that registered the run, which is not the machine an
+        # executor runs the step on, or by an earlier attempt.
+        step_info.refresh()
 
         # Update StepInfo to mark as running.
         try:
