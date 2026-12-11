@@ -212,7 +212,7 @@ def add_soft_prompt(
             # the `else` below; and the base models that do return `Seq2SeqModelOutput` have no
             # `.generate`, which `add_soft_prompt` requires. Fix the dispatch before this.
             if result.past_key_values is not None:
-                result.past_key_values = tuple(  # type: ignore[assignment]
+                result.past_key_values = tuple(  # type: ignore[assignment,misc]
                     map(unpatch_kv_tensor, result.past_key_values)
                 )
             # The prompt is prepended to the *encoder* input, so it is the encoder's hidden
